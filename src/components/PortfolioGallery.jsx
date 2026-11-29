@@ -1,15 +1,9 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  Award,
-  ChevronLeft,
-  ChevronRight,
-  Code,
-  Trophy,
-} from 'lucide-react'
+import { ArrowRight, Award, Code, Trophy } from 'lucide-react'
 import { usePortfolio } from '../context/PortfolioContext'
 import { awards, certificates, projects } from '../data/site'
+import DepthCarousel from './DepthCarousel'
 
 const TABS = [
   { id: 'projects', label: 'Projects', icon: Code },
@@ -18,22 +12,28 @@ const TABS = [
 ]
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
-const pad = value => String(value).padStart(2, '0')
+
+const getViewport = () =>
+  typeof window === 'undefined'
+    ? { width: 1440, height: 900 }
+    : { width: window.innerWidth, height: window.innerHeight }
 
 export default function PortfolioGallery() {
-  const carouselRef = useRef(null)
-  const trackRef = useRef(null)
-  const indexRef = useRef(0)
-  const swipeRef = useRef(null)
   const { activeTab, goToTab } = usePortfolio()
+  const [viewport, setViewport] = useState(getViewport)
 
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [lastTab, setLastTab] = useState(activeTab)
-
-  if (lastTab !== activeTab) {
-    setLastTab(activeTab)
-    setActiveIndex(0)
-  }
+  useEffect(() => {
+    let frame = 0
+    const handleResize = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => setViewport(getViewport()))
+    }
+    window.addEventListener('resize', handleResize)
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
 
   const items =
     activeTab === 'certificates'
@@ -41,80 +41,104 @@ export default function PortfolioGallery() {
       : activeTab === 'awards'
         ? awards
         : projects
-  const count = items.length
 
-  const goTo = useCallback(
-    step => {
-      setActiveIndex(current =>
-        clamp(current + step, 0, Math.max(0, count - 1)),
-      )
-    },
-    [count],
+  const isProjects = activeTab === 'projects'
+  const isMobile = viewport.width < 640
+  const isTablet = viewport.width < 1024
+
+  const carouselHeight = clamp(
+    isMobile ? 480 : isTablet ? 500 : 520,
+    360,
+    Math.max(360, Math.round(viewport.height * 0.62)),
   )
 
-  const applyTransform = useCallback(() => {
-    const carousel = carouselRef.current
-    const track = trackRef.current
-    if (!carousel || !track) return
+  const projectCardWidth = isMobile
+    ? Math.min(viewport.width - 56, 300)
+    : isTablet
+      ? 340
+      : 420
+  const projectCardHeight = Math.min(
+    isMobile ? 410 : isTablet ? 430 : 450,
+    carouselHeight - 48,
+  )
 
-    const card = track.firstElementChild
-    if (!card) {
-      track.style.transform = 'translate3d(0px, 0px, 0px)'
-      return
-    }
+  const baseCertWidth = isMobile
+    ? Math.min(viewport.width - 48, 360)
+    : isTablet
+      ? 440
+      : 500
+  const certHeightFromWidth = Math.round((baseCertWidth - 24) / 1.4 + 24)
+  const certCardHeight = Math.min(certHeightFromWidth, carouselHeight - 40)
+  const certCardWidth =
+    certCardHeight < certHeightFromWidth
+      ? Math.round((certCardHeight - 24) * 1.4 + 24)
+      : baseCertWidth
 
-    const cardWidth = card.getBoundingClientRect().width
-    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0
-    const offset = indexRef.current * (cardWidth + gap)
-    const x = carousel.clientWidth / 2 - (offset + cardWidth / 2)
-    track.style.transform = `translate3d(${x}px, 0px, 0px)`
-  }, [])
+  const cardWidth = isProjects ? projectCardWidth : certCardWidth
+  const cardHeight = isProjects ? projectCardHeight : certCardHeight
+  const depth = isMobile ? 120 : isTablet ? 180 : 220
+  const spread = isMobile ? 28 : isTablet ? 64 : 90
+  const tilt = isMobile ? 14 : isTablet ? 20 : 22
+  const visibleCards = isMobile ? 1 : isTablet ? 2 : 4
+  const blur = isMobile ? 4 : 6
 
-  useLayoutEffect(() => {
-    indexRef.current = activeIndex
-    applyTransform()
-  }, [activeIndex, activeTab, count, applyTransform])
+  const renderItem = useCallback(
+    (item, index, isActive) => {
+      if (!isProjects) {
+        return (
+          <div className="pf-depth-cert" data-slide-index={index}>
+            <img
+              src={item.image}
+              alt={item.alt}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
+          </div>
+        )
+      }
 
-  useLayoutEffect(() => {
-    const carousel = carouselRef.current
-    if (!carousel) return undefined
-
-    const observer = new ResizeObserver(applyTransform)
-    observer.observe(carousel)
-    window.addEventListener('resize', applyTransform)
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', applyTransform)
-    }
-  }, [applyTransform])
-
-  const handleKeyDown = event => {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      goTo(-1)
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      goTo(1)
-    }
-  }
-
-  const handlePointerDown = event => {
-    if (event.pointerType !== 'touch') return
-    swipeRef.current = { x: event.clientX, y: event.clientY }
-  }
-
-  const handlePointerUp = event => {
-    const start = swipeRef.current
-    swipeRef.current = null
-    if (!start || event.pointerType !== 'touch') return
-
-    const dx = event.clientX - start.x
-    const dy = event.clientY - start.y
-    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return
-
-    goTo(dx < 0 ? 1 : -1)
-  }
+      return (
+        <article className="pf-depth-project" data-slide-index={index}>
+          <div className="pf-card-media">
+            <img
+              src={item.image}
+              alt={item.title}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
+            {item.tech?.length > 0 ? (
+              <div className="pf-card-tech">
+                {item.tech.slice(0, 3).map(tech => (
+                  <span key={tech}>{tech}</span>
+                ))}
+                {item.tech.length > 3 ? (
+                  <span className="pf-card-tech-more">
+                    +{item.tech.length - 3}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          <div className="pf-card-body">
+            <h3>{item.title}</h3>
+            <p>{item.short}</p>
+            <Link
+              className={`pf-details${isActive ? '' : ' is-inactive'}`}
+              to={`/project/${item.slug}`}
+              tabIndex={isActive ? 0 : -1}
+              onClick={event => event.stopPropagation()}
+            >
+              Details
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </article>
+      )
+    },
+    [isProjects],
+  )
 
   const activeLabel =
     TABS.find(tab => tab.id === activeTab)?.label ?? 'Portofolio'
@@ -144,107 +168,34 @@ export default function PortfolioGallery() {
         </div>
       </div>
 
-      <div
-        className="pf-carousel"
-        ref={carouselRef}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={`Galeri ${activeLabel}`}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUp}
-      >
-        {count > 0 ? (
-          <div className="pf-track" ref={trackRef}>
-            {items.map((item, index) =>
-              activeTab === 'projects' ? (
-                <article
-                  className={`pf-card${index === activeIndex ? ' is-active' : ''}`}
-                  key={item.slug}
-                >
-                  <div className="pf-card-media">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    {item.tech?.length > 0 ? (
-                      <div className="pf-card-tech">
-                        {item.tech.slice(0, 3).map(tech => (
-                          <span key={tech}>{tech}</span>
-                        ))}
-                        {item.tech.length > 3 ? (
-                          <span className="pf-card-tech-more">
-                            +{item.tech.length - 3}
-                          </span>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-                  <div className="pf-card-body">
-                    <h3>{item.title}</h3>
-                    <p>{item.short}</p>
-                    <Link className="pf-details" to={`/project/${item.slug}`}>
-                      Details
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              ) : (
-                <article
-                  className={`pf-card pf-card--image${index === activeIndex ? ' is-active' : ''}`}
-                  key={item.id}
-                >
-                  <div className="pf-card-media">
-                    <img
-                      src={item.image}
-                      alt={item.alt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                </article>
-              ),
-            )}
-          </div>
+      <div className="pf-depth-wrap" style={{ height: carouselHeight }}>
+        {items.length > 0 ? (
+          <DepthCarousel
+            key={activeTab}
+            items={items}
+            cardWidth={cardWidth}
+            cardHeight={cardHeight}
+            radius={18}
+            tint="#0b1220"
+            depth={depth}
+            spread={spread}
+            tilt={tilt}
+            tiltDirection="right"
+            perspective={1400}
+            visibleCards={visibleCards}
+            falloff={0.2}
+            blur={blur}
+            autoplay
+            autoplayDelay={4200}
+            loop
+            renderItem={renderItem}
+            ariaLabel={`Galeri ${activeLabel}`}
+            className="pf-depth-carousel"
+          />
         ) : (
           <p className="pf-empty">Belum ada data untuk kategori ini.</p>
         )}
       </div>
-
-      {count > 0 ? (
-        <div className="pf-controls">
-          <button
-            type="button"
-            className="pf-control"
-            aria-label="Kartu sebelumnya"
-            onClick={() => goTo(-1)}
-            disabled={activeIndex === 0}
-          >
-            <ChevronLeft size={20} aria-hidden="true" />
-          </button>
-
-          <span className="pf-counter" aria-live="polite">
-            <span className="pf-counter-current">{pad(activeIndex + 1)}</span>
-            <span className="pf-counter-divider" aria-hidden="true">
-              /
-            </span>
-            <span>{pad(count)}</span>
-          </span>
-
-          <button
-            type="button"
-            className="pf-control"
-            aria-label="Kartu berikutnya"
-            onClick={() => goTo(1)}
-            disabled={activeIndex >= count - 1}
-          >
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
-        </div>
-      ) : null}
     </section>
   )
 }

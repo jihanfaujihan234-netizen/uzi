@@ -73,7 +73,18 @@ export const certificates = [
   },
 ]
 
-export const awards = []
+export const awards = [
+  {
+    id: 'award-gemini',
+    image: '/media/certs/gemini-certified-student.png',
+    alt: 'Sertifikat Gemini Certified Student K12 - Jihan Fauzi',
+  },
+  {
+    id: 'award-2',
+    image: '/media/certs/cert-2.jpeg',
+    alt: 'Sertifikat',
+  },
+]
 
 export const galleryPhotos = [
   {
