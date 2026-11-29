@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 628" role="img" aria-label="Ilustrasi instalasi kabel LAN">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060a13"/>
+      <stop offset="0.5" stop-color="#0a1222"/>
+      <stop offset="1" stop-color="#0d1a30"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2f9"/>
+      <stop offset="0.45" stop-color="#c3ccdd"/>
+      <stop offset="1" stop-color="#7d8ba6"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4d90ff"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2c67eb" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#2c67eb" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0v48" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="628" fill="url(#bg)"/>
+  <rect width="1200" height="628" fill="url(#grid)"/>
+  <ellipse cx="600" cy="330" rx="460" ry="250" fill="url(#glow)"/>
+
+  <path d="M40 552C220 604 348 470 470 350" fill="none" stroke="#123063" stroke-width="34" stroke-linecap="round"/>
+  <path d="M40 552C220 604 348 470 470 350" fill="none" stroke="url(#blue)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M40 552C220 604 348 470 470 350" fill="none" stroke="#7db3ff" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+
+  <rect x="436" y="304" width="44" height="64" rx="12" fill="url(#blue)"/>
+  <rect x="470" y="252" width="210" height="168" rx="18" fill="url(#metal)"/>
+  <rect x="470" y="252" width="210" height="168" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.4"/>
+  <rect x="680" y="286" width="76" height="100" rx="10" fill="#aeb9cd" stroke="#6b7a96" stroke-width="2"/>
+  <rect x="700" y="386" width="40" height="16" rx="6" fill="#8fa0bd"/>
+  <g stroke="#e8b84b" stroke-width="4" stroke-linecap="round">
+    <path d="M690 294v26"/>
+    <path d="M698 294v26"/>
+    <path d="M706 294v26"/>
+    <path d="M714 294v26"/>
+    <path d="M722 294v26"/>
+    <path d="M730 294v26"/>
+    <path d="M738 294v26"/>
+    <path d="M746 294v26"/>
+  </g>
+  <rect x="494" y="278" width="162" height="34" rx="8" fill="#0a1120" opacity="0.55"/>
+  <circle cx="512" cy="295" r="4" fill="#4ade80"/>
+  <circle cx="530" cy="295" r="4" fill="#4d90ff"/>
+  <circle cx="548" cy="295" r="4" fill="#4d90ff" opacity="0.5"/>
+
+  <g stroke="#4d90ff" fill="none" stroke-linecap="round">
+    <path d="M770 150a56 56 0 0 1 56 56" stroke-width="5" opacity="0.9"/>
+    <path d="M770 122a84 84 0 0 1 84 84" stroke-width="4" opacity="0.5"/>
+  </g>
+
+  <path d="M756 336h84" stroke="#4d90ff" stroke-width="2" stroke-dasharray="6 8"/>
+
+  <g>
+    <rect x="840" y="270" width="200" height="130" rx="16" fill="#0a1324" stroke="#2b3b5c" stroke-width="2"/>
+    <g fill="#4ade80">
+      <circle cx="870" cy="306" r="6"/>
+      <circle cx="930" cy="306" r="6"/>
+      <circle cx="990" cy="306" r="6"/>
+    </g>
+    <g fill="#4d90ff">
+      <circle cx="870" cy="342" r="6"/>
+      <circle cx="930" cy="342" r="6"/>
+      <circle cx="990" cy="342" r="6"/>
+    </g>
+    <rect x="860" y="364" width="160" height="18" rx="9" fill="#16233c"/>
+    <circle cx="1020" cy="292" r="4" fill="#4ade80"/>
+  </g>
+
+  <g font-family="'Manrope','Segoe UI',sans-serif" text-anchor="middle">
+    <rect x="540" y="552" width="120" height="3" rx="1.5" fill="#2c67eb"/>
+    <text x="600" y="596" font-size="20" letter-spacing="6" fill="#8fa3c4">UTP • RJ45 • LAN TESTING</text>
+  </g>
+</svg>

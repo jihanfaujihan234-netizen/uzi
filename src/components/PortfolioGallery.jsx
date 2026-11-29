@@ -8,8 +8,6 @@ import {
   Code,
   Trophy,
 } from 'lucide-react'
-import { ScrollTrigger } from '../context/SmoothScrollContext'
-import { useSmoothScroll } from '../context/SmoothScrollContext'
 import { usePortfolio } from '../context/PortfolioContext'
 import { awards, certificates, projects } from '../data/site'
 
@@ -20,97 +18,21 @@ const TABS = [
 ]
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+const pad = value => String(value).padStart(2, '0')
 
 export default function PortfolioGallery() {
-  const sectionRef = useRef(null)
   const carouselRef = useRef(null)
   const trackRef = useRef(null)
-  const distanceRef = useRef(0)
-  const [distance, setDistance] = useState(0)
-  const [centered, setCentered] = useState(false)
-  const [mediaMax, setMediaMax] = useState(0)
+  const indexRef = useRef(0)
+  const swipeRef = useRef(null)
   const { activeTab, goToTab } = usePortfolio()
-  const { scrollTo } = useSmoothScroll()
 
-  const measure = useCallback(() => {
-    const track = trackRef.current
-    if (!track) return
-    const next = Math.max(0, track.scrollWidth - window.innerWidth + 32)
-    distanceRef.current = next
-    setDistance(current => (current === next ? current : next))
-    setCentered(next === 0)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [lastTab, setLastTab] = useState(activeTab)
 
-    const carousel = carouselRef.current
-    if (!carousel) return
-    const nextMax = Math.max(30, Math.floor(carousel.clientHeight - 40))
-    setMediaMax(current => (current === nextMax ? current : nextMax))
-  }, [])
-
-  useLayoutEffect(() => {
-    const track = trackRef.current
-    const carousel = carouselRef.current
-    measure()
-
-    const observer = new ResizeObserver(measure)
-    if (track) observer.observe(track)
-    if (carousel) observer.observe(carousel)
-    window.addEventListener('resize', measure)
-    const timeout = window.setTimeout(measure, 400)
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-      window.clearTimeout(timeout)
-    }
-  }, [measure, activeTab])
-
-  useLayoutEffect(() => {
-    const section = sectionRef.current
-    const track = trackRef.current
-    if (!section || !track) return undefined
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      track.style.transform = 'translate3d(0,0,0)'
-      return undefined
-    }
-
-    const apply = progress => {
-      const travel = clamp((progress - 0.02) / 0.94, 0, 1)
-      const x = -distanceRef.current * travel
-      track.style.transform = `translate3d(${x}px, 0, 0)`
-    }
-
-    const trigger = ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
-      onUpdate: self => apply(self.progress),
-      onRefresh: self => apply(self.progress),
-    })
-
-    apply(trigger.progress)
-
-    return () => trigger.kill()
-  }, [activeTab, distance])
-
-  const moveCarousel = direction => {
-    const section = sectionRef.current
-    const track = trackRef.current
-    if (!section || !track || !distanceRef.current) return
-
-    const sectionTop = section.getBoundingClientRect().top + window.scrollY
-    const range = Math.max(1, section.offsetHeight - window.innerHeight)
-    const card = track.firstElementChild
-    const gap = Number.parseFloat(getComputedStyle(track).columnGap || '0') || 0
-    const step = (card?.getBoundingClientRect().width ?? 320) + gap
-    const scrollStep = step * (range / distanceRef.current)
-    const next = clamp(
-      window.scrollY + direction * scrollStep,
-      sectionTop,
-      sectionTop + range,
-    )
-    scrollTo(next, { duration: 0.7 })
+  if (lastTab !== activeTab) {
+    setLastTab(activeTab)
+    setActiveIndex(0)
   }
 
   const items =
@@ -119,58 +41,128 @@ export default function PortfolioGallery() {
       : activeTab === 'awards'
         ? awards
         : projects
+  const count = items.length
+
+  const goTo = useCallback(
+    step => {
+      setActiveIndex(current =>
+        clamp(current + step, 0, Math.max(0, count - 1)),
+      )
+    },
+    [count],
+  )
+
+  const applyTransform = useCallback(() => {
+    const carousel = carouselRef.current
+    const track = trackRef.current
+    if (!carousel || !track) return
+
+    const card = track.firstElementChild
+    if (!card) {
+      track.style.transform = 'translate3d(0px, 0px, 0px)'
+      return
+    }
+
+    const cardWidth = card.getBoundingClientRect().width
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0
+    const offset = indexRef.current * (cardWidth + gap)
+    const x = carousel.clientWidth / 2 - (offset + cardWidth / 2)
+    track.style.transform = `translate3d(${x}px, 0px, 0px)`
+  }, [])
+
+  useLayoutEffect(() => {
+    indexRef.current = activeIndex
+    applyTransform()
+  }, [activeIndex, activeTab, count, applyTransform])
+
+  useLayoutEffect(() => {
+    const carousel = carouselRef.current
+    if (!carousel) return undefined
+
+    const observer = new ResizeObserver(applyTransform)
+    observer.observe(carousel)
+    window.addEventListener('resize', applyTransform)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', applyTransform)
+    }
+  }, [applyTransform])
+
+  const handleKeyDown = event => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      goTo(-1)
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      goTo(1)
+    }
+  }
+
+  const handlePointerDown = event => {
+    if (event.pointerType !== 'touch') return
+    swipeRef.current = { x: event.clientX, y: event.clientY }
+  }
+
+  const handlePointerUp = event => {
+    const start = swipeRef.current
+    swipeRef.current = null
+    if (!start || event.pointerType !== 'touch') return
+
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return
+
+    goTo(dx < 0 ? 1 : -1)
+  }
+
+  const activeLabel =
+    TABS.find(tab => tab.id === activeTab)?.label ?? 'Portofolio'
 
   return (
-    <section
-      id="Portofolio-Gallery"
-      className="pf-gallery"
-      ref={sectionRef}
-      style={{
-        height: `calc(100svh + ${distance + 260}px)`,
-        '--cert-media-max': mediaMax ? `${mediaMax}px` : '430px',
-      }}
-    >
-      <div className="pf-sticky">
-        <div className="pf-header">
-          <h2 className="pf-title">Portofolio</h2>
-          <div className="pf-tabs" role="tablist" aria-label="Kategori portofolio">
-            {TABS.map(tab => {
-              const Icon = tab.icon
-              const selected = activeTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  className={`pf-tab${selected ? ' is-active' : ''}`}
-                  onClick={() => goToTab(tab.id)}
-                >
-                  <Icon size={20} aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              )
-            })}
-          </div>
+    <section id="Portofolio-Gallery" className="pf-gallery">
+      <div className="pf-header">
+        <h2 className="pf-title">Portofolio</h2>
+        <div className="pf-tabs" role="tablist" aria-label="Kategori portofolio">
+          {TABS.map(tab => {
+            const Icon = tab.icon
+            const selected = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`pf-tab${selected ? ' is-active' : ''}`}
+                onClick={() => goToTab(tab.id)}
+              >
+                <Icon size={20} aria-hidden="true" />
+                <span>{tab.label}</span>
+              </button>
+            )
+          })}
         </div>
+      </div>
 
-        <div
-          className={`pf-carousel${centered ? ' is-centered' : ''}`}
-          ref={carouselRef}
-        >
-          <button
-            type="button"
-            className="pf-arrow pf-arrow--left"
-            aria-label="Kartu sebelumnya"
-            onClick={() => moveCarousel(-1)}
-          >
-            <ChevronLeft size={22} aria-hidden="true" />
-          </button>
-
+      <div
+        className="pf-carousel"
+        ref={carouselRef}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={`Galeri ${activeLabel}`}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+      >
+        {count > 0 ? (
           <div className="pf-track" ref={trackRef}>
-            {items.map(item =>
+            {items.map((item, index) =>
               activeTab === 'projects' ? (
-                <article className="pf-card" key={item.slug}>
+                <article
+                  className={`pf-card${index === activeIndex ? ' is-active' : ''}`}
+                  key={item.slug}
+                >
                   <div className="pf-card-media">
                     <img
                       src={item.image}
@@ -178,6 +170,18 @@ export default function PortfolioGallery() {
                       loading="lazy"
                       decoding="async"
                     />
+                    {item.tech?.length > 0 ? (
+                      <div className="pf-card-tech">
+                        {item.tech.slice(0, 3).map(tech => (
+                          <span key={tech}>{tech}</span>
+                        ))}
+                        {item.tech.length > 3 ? (
+                          <span className="pf-card-tech-more">
+                            +{item.tech.length - 3}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="pf-card-body">
                     <h3>{item.title}</h3>
@@ -189,7 +193,10 @@ export default function PortfolioGallery() {
                   </div>
                 </article>
               ) : (
-                <article className="pf-card pf-card--image" key={item.id}>
+                <article
+                  className={`pf-card pf-card--image${index === activeIndex ? ' is-active' : ''}`}
+                  key={item.id}
+                >
                   <div className="pf-card-media">
                     <img
                       src={item.image}
@@ -202,17 +209,42 @@ export default function PortfolioGallery() {
               ),
             )}
           </div>
+        ) : (
+          <p className="pf-empty">Belum ada data untuk kategori ini.</p>
+        )}
+      </div>
+
+      {count > 0 ? (
+        <div className="pf-controls">
+          <button
+            type="button"
+            className="pf-control"
+            aria-label="Kartu sebelumnya"
+            onClick={() => goTo(-1)}
+            disabled={activeIndex === 0}
+          >
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+
+          <span className="pf-counter" aria-live="polite">
+            <span className="pf-counter-current">{pad(activeIndex + 1)}</span>
+            <span className="pf-counter-divider" aria-hidden="true">
+              /
+            </span>
+            <span>{pad(count)}</span>
+          </span>
 
           <button
             type="button"
-            className="pf-arrow pf-arrow--right"
+            className="pf-control"
             aria-label="Kartu berikutnya"
-            onClick={() => moveCarousel(1)}
+            onClick={() => goTo(1)}
+            disabled={activeIndex >= count - 1}
           >
-            <ChevronRight size={22} aria-hidden="true" />
+            <ChevronRight size={20} aria-hidden="true" />
           </button>
         </div>
-      </div>
+      ) : null}
     </section>
   )
 }

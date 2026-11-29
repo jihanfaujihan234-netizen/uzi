@@ -7,7 +7,58 @@ export const profile = {
   bio: 'Saya seorang junior developer yang bangun antarmuka interaktif dengan React, animasi halus, dan dunia 3D di browser.\n\nBelajar cepat, rapi dalam detail, dan selalu penasaran — kini menempuh pendidikan di SMK AL-HADIID 1 CILEUNGSI.',
 }
 
-export const projects = []
+export const projects = [
+  {
+    slug: 'konfigurasi-mikrotik',
+    title: 'Konfigurasi MikroTik',
+    short:
+      'Konfigurasi IP Address, DHCP Server, dan pengelolaan jaringan lokal menggunakan MikroTik RouterOS.',
+    detail:
+      'Mengonfigurasi IP Address pada interface router, menyiapkan DHCP Server untuk distribusi IP otomatis, serta memastikan konektivitas jaringan berjalan stabil. Mencakup pengujian koneksi dan troubleshooting dasar jaringan.',
+    tech: ['MikroTik', 'RouterOS', 'DHCP', 'Networking'],
+    image: '/media/projects/mikrotik.svg',
+  },
+  {
+    slug: 'debian-linux-server',
+    title: 'Debian Linux Server',
+    short:
+      'Instalasi Debian, konfigurasi SSH, dan administrasi server web dengan Apache dan Nginx.',
+    detail:
+      'Melakukan instalasi sistem operasi Debian, konfigurasi layanan SSH untuk akses remote, serta administrasi server. Dilanjutkan dengan pemasangan dan konfigurasi web server Apache dan Nginx.',
+    tech: ['Debian', 'Linux', 'SSH', 'Apache', 'Nginx'],
+    image: '/media/projects/debian-server.svg',
+  },
+  {
+    slug: 'website-portfolio',
+    title: 'Website Portfolio',
+    short:
+      'Pembuatan website portfolio responsif menggunakan HTML, CSS, dan JavaScript.',
+    detail:
+      'Membangun website portfolio pribadi yang responsif dan modern menggunakan HTML, CSS, dan JavaScript. Mencakup struktur halaman, styling, serta interaksi dasar pada antarmuka.',
+    tech: ['HTML', 'CSS', 'JavaScript'],
+    image: '/media/projects/website-portfolio.svg',
+  },
+  {
+    slug: 'instalasi-kabel-lan',
+    title: 'Instalasi Kabel LAN',
+    short:
+      'Pembuatan kabel UTP, pemasangan konektor RJ45, dan pengujian koneksi jaringan.',
+    detail:
+      'Membuat kabel jaringan UTP dengan pemasangan konektor RJ45 sesuai standar, kemudian menguji konektivitas menggunakan cable tester dan koneksi jaringan.',
+    tech: ['UTP', 'RJ45', 'LAN'],
+    image: '/media/projects/lan-cable.svg',
+  },
+  {
+    slug: 'perakitan-komputer',
+    title: 'Perakitan Komputer',
+    short:
+      'Perakitan komponen PC dan instalasi Windows hingga perangkat siap digunakan.',
+    detail:
+      'Merakit komponen komputer seperti motherboard, processor, RAM, storage, dan power supply, lalu melakukan instalasi Windows beserta driver hingga perangkat siap digunakan.',
+    tech: ['Hardware', 'Windows', 'PC Assembly'],
+    image: '/media/projects/pc-assembly.svg',
+  },
+]
 
 export const certificates = [
   {
@@ -142,27 +193,30 @@ export const education = [
 
 export const experience = [
   {
-    id: 'mflash-jatibening',
-    org: 'Mflash Jatibening',
+    id: 'mflash-jatibening-cilangkap',
+    org: 'Mflash Jatibening & Cilangkap',
     years: '2025 – 8 Januari 2026',
     role: 'Sales Admin (PKL)',
-    place: 'Jatibening',
+    place: 'Jatibening & Cilangkap',
     tag: 'PKL',
     logoText: 'MF',
     points: [
-      'Mengelola data penjualan dan administrasi toko.',
-      'Membantu pencatatan transaksi serta pelayanan pelanggan.',
+      'Melakukan penginputan dan pengelolaan data administrasi.',
+      'Membantu operasional toko serta pelayanan pelanggan.',
+      'Mendukung aktivitas penjualan dan administrasi selama PKL di Jatibening dan Cilangkap.',
     ],
   },
   {
-    id: 'mflash-cilangkap',
-    org: 'Mflash Cilangkap',
-    years: '16 Hari',
-    role: 'Sales Admin (PKL)',
-    place: 'Cilangkap',
-    tag: 'PKL',
-    logoText: 'MF',
-    points: ['Membantu administrasi, penjualan, dan operasional toko.'],
+    id: 'madinah-sales-retail',
+    org: 'PT Madinah Solusi Teknologi',
+    years: '2024 – 2025',
+    role: 'Sales Retail',
+    tag: 'Retail',
+    logoText: 'MT',
+    points: [
+      'Melayani pelanggan dan menawarkan produk.',
+      'Membantu proses penjualan serta pencapaian target toko.',
+    ],
   },
   {
     id: 'madinah-supervisor',
@@ -172,20 +226,23 @@ export const experience = [
     tag: 'Supervisor',
     logoText: 'MT',
     points: [
-      'Mengkoordinasikan tim dan mengatur jadwal kerja.',
-      'Bertanggung jawab atas pencapaian target toko.',
+      'Mengoordinasikan tim dan mengatur jadwal kerja.',
+      'Bertanggung jawab terhadap operasional dan target toko.',
     ],
   },
   {
-    id: 'madinah-sales-retail',
-    org: 'PT Madinah Solusi Teknologi',
-    years: '2024–2025',
-    role: 'Sales Retail',
-    tag: 'Retail',
-    logoText: 'MT',
+    id: 'praktik-tkj',
+    org: 'Praktik TKJ Kelas 10–12',
+    years: '2021 – 2024',
+    role: 'Teknik Komputer dan Jaringan',
+    place: 'SMK Alhadiid 1 Cileungsi',
+    tag: 'TKJ',
+    logoText: 'TKJ',
     points: [
-      'Melayani pelanggan dan melakukan penjualan produk.',
-      'Memberikan informasi serta membantu kebutuhan pelanggan.',
+      'Mengonfigurasi jaringan MikroTik dan instalasi kabel LAN.',
+      'Mengelola server Debian/Linux menggunakan Apache dan Nginx.',
+      'Melakukan instalasi Windows dan perakitan PC.',
+      'Membangun dasar antarmuka web dengan HTML/CSS.',
     ],
   },
 ]

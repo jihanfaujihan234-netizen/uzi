@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 628" role="img" aria-label="Ilustrasi konfigurasi MikroTik">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060a13"/>
+      <stop offset="0.5" stop-color="#0a1222"/>
+      <stop offset="1" stop-color="#0d1a30"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2f9"/>
+      <stop offset="0.45" stop-color="#c3ccdd"/>
+      <stop offset="1" stop-color="#7d8ba6"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0a1120"/>
+      <stop offset="1" stop-color="#101b33"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4d90ff"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2c67eb" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2c67eb" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0v48" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="628" fill="url(#bg)"/>
+  <rect width="1200" height="628" fill="url(#grid)"/>
+  <ellipse cx="600" cy="320" rx="430" ry="240" fill="url(#glow)"/>
+
+  <g stroke="#3c84f6" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="6 10" fill="none">
+    <path d="M420 300 220 196"/>
+    <path d="M780 300 980 196"/>
+    <path d="M436 366 262 470"/>
+    <path d="M764 366 938 470"/>
+  </g>
+  <g fill="#4d90ff" opacity="0.35">
+    <circle cx="220" cy="196" r="24"/>
+    <circle cx="980" cy="196" r="24"/>
+    <circle cx="262" cy="470" r="24"/>
+    <circle cx="938" cy="470" r="24"/>
+  </g>
+  <g fill="#4d90ff">
+    <circle cx="220" cy="196" r="10"/>
+    <circle cx="980" cy="196" r="10"/>
+    <circle cx="262" cy="470" r="10"/>
+    <circle cx="938" cy="470" r="10"/>
+  </g>
+
+  <g stroke="url(#metal)" stroke-width="12" stroke-linecap="round">
+    <path d="M448 282 392 158"/>
+    <path d="M752 282 808 158"/>
+  </g>
+  <g fill="url(#blue)">
+    <circle cx="392" cy="158" r="16"/>
+    <circle cx="808" cy="158" r="16"/>
+  </g>
+  <g stroke="#4d90ff" fill="none" stroke-linecap="round">
+    <path d="M362 128a42 42 0 0 1 60 0" stroke-width="5"/>
+    <path d="M340 104a74 74 0 0 1 104 0" stroke-width="4" opacity="0.5"/>
+    <path d="M838 128a42 42 0 0 0-60 0" stroke-width="5"/>
+    <path d="M860 104a74 74 0 0 0-104 0" stroke-width="4" opacity="0.5"/>
+  </g>
+
+  <rect x="380" y="270" width="440" height="150" rx="24" fill="url(#metal)"/>
+  <rect x="380" y="270" width="440" height="150" rx="24" fill="none" stroke="#ffffff" stroke-opacity="0.4"/>
+  <rect x="402" y="292" width="396" height="52" rx="12" fill="url(#panel)"/>
+  <g fill="#4d90ff">
+    <rect x="422" y="311" width="54" height="8" rx="4"/>
+    <rect x="488" y="311" width="26" height="8" rx="4" opacity="0.7"/>
+    <rect x="526" y="311" width="38" height="8" rx="4" opacity="0.5"/>
+  </g>
+  <circle cx="736" cy="316" r="5" fill="#4ade80"/>
+  <circle cx="756" cy="316" r="5" fill="#4d90ff" opacity="0.8"/>
+  <circle cx="776" cy="316" r="5" fill="#4d90ff" opacity="0.45"/>
+  <g fill="#0a1120">
+    <rect x="424" y="364" width="30" height="26" rx="4"/>
+    <rect x="470" y="364" width="30" height="26" rx="4"/>
+    <rect x="516" y="364" width="30" height="26" rx="4"/>
+    <rect x="562" y="364" width="30" height="26" rx="4"/>
+    <rect x="608" y="364" width="30" height="26" rx="4"/>
+    <rect x="654" y="364" width="30" height="26" rx="4"/>
+    <rect x="700" y="364" width="30" height="26" rx="4"/>
+    <rect x="746" y="364" width="30" height="26" rx="4"/>
+  </g>
+  <g fill="#4d90ff">
+    <circle cx="449" cy="369" r="3"/>
+    <circle cx="495" cy="369" r="3"/>
+    <circle cx="541" cy="369" r="3"/>
+    <circle cx="587" cy="369" r="3"/>
+    <circle cx="633" cy="369" r="3"/>
+    <circle cx="679" cy="369" r="3"/>
+    <circle cx="725" cy="369" r="3"/>
+    <circle cx="771" cy="369" r="3"/>
+  </g>
+
+  <g font-family="'Manrope','Segoe UI',sans-serif" text-anchor="middle">
+    <rect x="540" y="552" width="120" height="3" rx="1.5" fill="#2c67eb"/>
+    <text x="600" y="596" font-size="20" letter-spacing="6" fill="#8fa3c4">MIKROTIK • ROUTEROS</text>
+  </g>
+</svg>

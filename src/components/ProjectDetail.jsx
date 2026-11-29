@@ -6,16 +6,28 @@ import {
   Code2,
 } from 'lucide-react'
 import {
+  SiApache,
   SiCss,
+  SiDebian,
   SiFigma,
   SiGooglegemini,
   SiHtml5,
   SiJavascript,
+  SiLinux,
+  SiMikrotik,
+  SiNginx,
   SiNodedotjs,
   SiReact,
   SiTailwindcss,
   SiVite,
 } from 'react-icons/si'
+import {
+  FaEthernet,
+  FaMicrochip,
+  FaNetworkWired,
+  FaWindows,
+} from 'react-icons/fa'
+import { TbDeviceDesktop, TbNetwork, TbTerminal2 } from 'react-icons/tb'
 import { projects } from '../data/site'
 
 const TECH_ICONS = {
@@ -34,6 +46,21 @@ const TECH_ICONS = {
   NodeJS: SiNodedotjs,
   Gemini: SiGooglegemini,
   'Adobe Illustrator': Code2,
+  MikroTik: SiMikrotik,
+  RouterOS: SiMikrotik,
+  DHCP: TbNetwork,
+  Networking: TbNetwork,
+  Debian: SiDebian,
+  Linux: SiLinux,
+  SSH: TbTerminal2,
+  Apache: SiApache,
+  Nginx: SiNginx,
+  UTP: FaEthernet,
+  RJ45: FaEthernet,
+  LAN: FaNetworkWired,
+  Hardware: FaMicrochip,
+  Windows: FaWindows,
+  'PC Assembly': TbDeviceDesktop,
 }
 
 export default function ProjectDetail() {
