@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Award, Code, Trophy } from 'lucide-react'
 import { usePortfolio } from '../context/PortfolioContext'
 import { awards, certificates, projects } from '../data/site'
-import DepthCarousel from './DepthCarousel'
+import CardSwap, { Card } from './CardSwap'
 
 const TABS = [
   { id: 'projects', label: 'Projects', icon: Code },
@@ -46,10 +46,10 @@ export default function PortfolioGallery() {
   const isMobile = viewport.width < 640
   const isTablet = viewport.width < 1024
 
-  const carouselHeight = clamp(
-    isMobile ? 480 : isTablet ? 500 : 520,
-    360,
-    Math.max(360, Math.round(viewport.height * 0.62)),
+  const galleryAreaHeight = clamp(
+    isMobile ? 500 : isTablet ? 560 : 600,
+    420,
+    Math.max(420, Math.round(viewport.height * 0.7)),
   )
 
   const projectCardWidth = isMobile
@@ -57,91 +57,24 @@ export default function PortfolioGallery() {
     : isTablet
       ? 340
       : 420
-  const projectCardHeight = Math.min(
-    isMobile ? 410 : isTablet ? 430 : 450,
-    carouselHeight - 48,
-  )
+  const projectCardHeight = isMobile ? 410 : isTablet ? 430 : 450
 
-  const baseCertWidth = isMobile
-    ? Math.min(viewport.width - 48, 360)
+  const certCardWidth = isMobile
+    ? Math.min(viewport.width - 72, 320)
     : isTablet
-      ? 440
+      ? 420
       : 500
-  const certHeightFromWidth = Math.round((baseCertWidth - 24) / 1.4 + 24)
-  const certCardHeight = Math.min(certHeightFromWidth, carouselHeight - 40)
-  const certCardWidth =
-    certCardHeight < certHeightFromWidth
-      ? Math.round((certCardHeight - 24) * 1.4 + 24)
-      : baseCertWidth
+  const certCardHeight = isMobile ? 280 : isTablet ? 320 : 360
 
   const cardWidth = isProjects ? projectCardWidth : certCardWidth
   const cardHeight = isProjects ? projectCardHeight : certCardHeight
-  const depth = isMobile ? 120 : isTablet ? 180 : 220
-  const spread = isMobile ? 28 : isTablet ? 64 : 90
-  const tilt = isMobile ? 14 : isTablet ? 20 : 22
-  const visibleCards = isMobile ? 1 : isTablet ? 2 : 4
-  const blur = isMobile ? 4 : 6
 
-  const renderItem = useCallback(
-    (item, index, isActive) => {
-      if (!isProjects) {
-        return (
-          <div className="pf-depth-cert" data-slide-index={index}>
-            <img
-              src={item.image}
-              alt={item.alt}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-            />
-          </div>
-        )
-      }
-
-      return (
-        <article className="pf-depth-project" data-slide-index={index}>
-          <div className="pf-card-media">
-            <img
-              src={item.image}
-              alt={item.title}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-            />
-            {item.tech?.length > 0 ? (
-              <div className="pf-card-tech">
-                {item.tech.slice(0, 3).map(tech => (
-                  <span key={tech}>{tech}</span>
-                ))}
-                {item.tech.length > 3 ? (
-                  <span className="pf-card-tech-more">
-                    +{item.tech.length - 3}
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-          <div className="pf-card-body">
-            <h3>{item.title}</h3>
-            <p>{item.short}</p>
-            <Link
-              className={`pf-details${isActive ? '' : ' is-inactive'}`}
-              to={`/project/${item.slug}`}
-              tabIndex={isActive ? 0 : -1}
-              onClick={event => event.stopPropagation()}
-            >
-              Details
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </article>
-      )
-    },
-    [isProjects],
-  )
-
-  const activeLabel =
-    TABS.find(tab => tab.id === activeTab)?.label ?? 'Portofolio'
+  const handleDetailsClick = event => {
+    const slot = event.currentTarget.closest('.card-swap-slot')
+    if (slot && !slot.hasAttribute('data-front')) {
+      event.preventDefault()
+    }
+  }
 
   return (
     <section id="Portofolio-Gallery" className="pf-gallery">
@@ -168,30 +101,77 @@ export default function PortfolioGallery() {
         </div>
       </div>
 
-      <div className="pf-depth-wrap" style={{ height: carouselHeight }}>
+      <div className="pf-depth-wrap" style={{ height: galleryAreaHeight }}>
         {items.length > 0 ? (
-          <DepthCarousel
+          <CardSwap
             key={activeTab}
-            items={items}
-            cardWidth={cardWidth}
-            cardHeight={cardHeight}
-            radius={18}
-            tint="#0b1220"
-            depth={depth}
-            spread={spread}
-            tilt={tilt}
-            tiltDirection="right"
-            perspective={1400}
-            visibleCards={visibleCards}
-            falloff={0.2}
-            blur={blur}
-            autoplay
-            autoplayDelay={4200}
-            loop
-            renderItem={renderItem}
-            ariaLabel={`Galeri ${activeLabel}`}
-            className="pf-depth-carousel"
-          />
+            className="pf-cardswap"
+            width={cardWidth}
+            height={cardHeight}
+            cardDistance={isMobile ? 40 : isTablet ? 52 : 64}
+            verticalDistance={isMobile ? 36 : isTablet ? 46 : 56}
+            depth={isMobile ? 70 : 90}
+            skewAmount={isMobile ? 4 : 6}
+            visibleCards={isMobile ? 3 : isTablet ? 3 : 4}
+            delay={4000}
+            pauseOnHover
+            cardRadius={18}
+            theme="light"
+          >
+            {isProjects
+              ? items.map(project => (
+                  <Card key={project.slug} className="pf-cardswap-card">
+                    <article className="pf-depth-project">
+                      <div className="pf-card-media">
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                        />
+                        {project.tech?.length > 0 ? (
+                          <div className="pf-card-tech">
+                            {project.tech.slice(0, 3).map(tech => (
+                              <span key={tech}>{tech}</span>
+                            ))}
+                            {project.tech.length > 3 ? (
+                              <span className="pf-card-tech-more">
+                                +{project.tech.length - 3}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className="pf-card-body">
+                        <h3>{project.title}</h3>
+                        <p>{project.short}</p>
+                        <Link
+                          className="pf-details"
+                          to={`/project/${project.slug}`}
+                          onClick={handleDetailsClick}
+                        >
+                          Details
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </article>
+                  </Card>
+                ))
+              : items.map((item, index) => (
+                  <Card key={item.id ?? index} className="pf-cardswap-card">
+                    <div className="pf-depth-cert">
+                      <img
+                        src={item.image}
+                        alt={item.alt}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </div>
+                  </Card>
+                ))}
+          </CardSwap>
         ) : (
           <p className="pf-empty">Belum ada data untuk kategori ini.</p>
         )}
